@@ -1,7 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie';
 import { today } from './lib/periods';
 import { dueEntries } from './lib/repeats';
-import type { Account, Budget, Category, Entry, Rec, Repeat, Setting, Settings } from './lib/types';
+import type { Account, Budget, Category, Entry, Loan, Payback, Rec, Repeat, Setting, Settings } from './lib/types';
 
 export interface Tables {
   entries: Entry;
@@ -10,9 +10,11 @@ export interface Tables {
   budgets: Budget;
   repeats: Repeat;
   settings: Setting;
+  loans: Loan;
+  paybacks: Payback;
 }
 export type TableName = keyof Tables;
-export const tableNames: TableName[] = ['entries', 'accounts', 'categories', 'budgets', 'repeats', 'settings'];
+export const tableNames: TableName[] = ['entries', 'accounts', 'categories', 'budgets', 'repeats', 'settings', 'loans', 'paybacks'];
 
 export class FinanceDb extends Dexie {
   entries!: EntityTable<Entry, 'id'>;
@@ -21,10 +23,13 @@ export class FinanceDb extends Dexie {
   budgets!: EntityTable<Budget, 'id'>;
   repeats!: EntityTable<Repeat, 'id'>;
   settings!: EntityTable<Setting, 'id'>;
+  loans!: EntityTable<Loan, 'id'>;
+  paybacks!: EntityTable<Payback, 'id'>;
 
   constructor(name = 'finance-tracker') {
     super(name);
     this.version(1).stores({ entries: 'id, date', accounts: 'id', categories: 'id', budgets: 'id', repeats: 'id', settings: 'id' });
+    this.version(2).stores({ loans: 'id', paybacks: 'id' });
     // Starting data has fixed ids and updatedAt 0, so two new devices agree and any edit wins.
     this.on('populate', () => {
       const base = { updatedAt: 0, deleted: false };

@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto';
+import Dexie from 'dexie';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { addDueRepeats, FinanceDb, save, setDeleted } from '../src/db';
 import { syncOnce } from '../src/sync/engine';
@@ -107,5 +108,34 @@ describe('syncing two devices through one Sheet', () => {
     await sync(phone);
     await sync(laptop);
     expect((await laptop.entries.get('a'))!.note).toBe('=IMPORTXML("x")');
+  });
+
+  it('adds the loan tabs to a Sheet made by the older app without touching its other tabs', async () => {
+    await save('entries', { id: 'a', ...base }, false, phone);
+    await sync(phone);
+    const tabs = google.files[0].tabs;
+    delete tabs.Loans;
+    delete tabs.Paybacks;
+    const before = structuredClone(tabs);
+    await save('loans', { id: 'l', person: 'Sam', date: '2026-11-19', amount: 70700, currency: 'GBP', accountId: 'uk', note: 'Trip' }, false, phone);
+    await save('paybacks', { id: 'p', loanId: 'l', date: '2026-12-01', amount: 31500, accountId: 'uk' }, false, phone);
+    await sync(phone);
+    for (const name of Object.keys(before)) expect(tabs[name]).toEqual(before[name]);
+    await sync(laptop);
+    expect(await laptop.loans.toArray()).toEqual(await phone.loans.toArray());
+    expect(await laptop.paybacks.toArray()).toEqual(await phone.paybacks.toArray());
+    expect(await sync(laptop)).toEqual({ received: 0, sent: 0 });
+  });
+
+  it('keeps everything when a device moves up from the first version of the app', async () => {
+    const old = new Dexie(`upgrade${n}`);
+    old.version(1).stores({ entries: 'id, date', accounts: 'id', categories: 'id', budgets: 'id', repeats: 'id', settings: 'id' });
+    await old.table('entries').add({ id: 'a', ...base, updatedAt: 5, deleted: false });
+    await old.table('accounts').add({ id: 'mine', name: 'Mine', currency: 'GBP', debitCard: true, order: 0, updatedAt: 5, deleted: false });
+    old.close();
+    const now = new FinanceDb(`upgrade${n}`);
+    expect(await now.entries.get('a')).toMatchObject({ amount: 4620, note: 'Food' });
+    expect((await now.accounts.toArray()).map((a) => a.id)).toEqual(['mine']);
+    expect(await now.loans.count()).toBe(0);
   });
 });

@@ -1,11 +1,11 @@
 import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
 import { format } from '../lib/money';
 import { shortDate } from '../lib/periods';
-import type { Entry, MoneyFields, Repeat } from '../lib/types';
+import type { Entry, Loan, MoneyFields, Repeat } from '../lib/types';
 import { connect, syncNow, useSync } from '../sync/controller';
 import { useData } from './data';
 
-export type FormTarget = { entry?: Entry; repeat?: Repeat; asRepeat?: boolean };
+export type FormTarget = { entry?: Entry; repeat?: Repeat; asRepeat?: boolean; loan?: Loan; lend?: boolean };
 interface Actions {
   openForm: (t?: FormTarget) => void;
   toast: (text: string, undo?: () => void) => void;

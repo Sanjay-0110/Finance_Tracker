@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { db, readSettings } from '../db';
+import { loanLines, type LoanLine } from '../lib/loans';
 import { today } from '../lib/periods';
 import type { Account, Budget, Category, Entry, Repeat, Settings } from '../lib/types';
 
@@ -10,6 +11,7 @@ interface Data {
   categories: Category[];
   budgets: Budget[];
   repeats: Repeat[];
+  loans: LoanLine[];
   settings: Settings;
   today: string;
   /** Names still resolve after an account or category is removed. */
@@ -34,10 +36,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   const raw = useLiveQuery(async () => {
     try {
-      const [entries, accounts, categories, budgets, repeats, settings] = await Promise.all([
-        db.entries.toArray(), db.accounts.toArray(), db.categories.toArray(), db.budgets.toArray(), db.repeats.toArray(), db.settings.toArray(),
+      const [entries, accounts, categories, budgets, repeats, settings, loans, paybacks] = await Promise.all([
+        db.entries.toArray(), db.accounts.toArray(), db.categories.toArray(), db.budgets.toArray(), db.repeats.toArray(), db.settings.toArray(), db.loans.toArray(), db.paybacks.toArray(),
       ]);
-      return { entries, accounts, categories, budgets, repeats, settings };
+      return { entries, accounts, categories, budgets, repeats, settings, loans, paybacks };
     } catch (e) {
       console.error(e);
       return 'failed' as const;
@@ -56,6 +58,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       categories: ordered(live(raw.categories)),
       budgets: live(raw.budgets),
       repeats: live(raw.repeats),
+      loans: loanLines(live(raw.loans), live(raw.paybacks)),
       settings: readSettings(raw.settings),
       today: day,
       accountName: (id) => acc.get(id) ?? 'Unknown account',
