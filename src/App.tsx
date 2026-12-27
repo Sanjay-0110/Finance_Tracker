@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { Analytics } from './pages/Analytics';
 import { Budgets } from './pages/Budgets';
 import { Entries } from './pages/Entries';
 import { Lent } from './pages/Lent';
@@ -8,14 +9,16 @@ import { startSync } from './sync/controller';
 import { Backdrop } from './ui/Backdrop';
 import { DataProvider } from './ui/data';
 import { EntryForm } from './ui/EntryForm';
+import { settingsIcon } from './ui/icons';
 import { ActionsCtx, SyncStatus, type FormTarget } from './ui/shared';
 
 const pages: Record<string, { name: string; page: () => ReactNode; icon: ReactNode }> = {
   overview: { name: 'Overview', page: Overview, icon: <path d="M3 10.5L11 4l8 6.5V19H3z" /> },
   entries: { name: 'Entries', page: Entries, icon: <path d="M4 6h14M4 11h14M4 16h9" /> },
+  analytics: { name: 'Analytics', page: Analytics, icon: <path d="M4 18v-7M11 18V4M18 18v-4" /> },
   lent: { name: 'Lent', page: Lent, icon: null },
   budgets: { name: 'Budgets', page: Budgets, icon: <path d="M11 3a8 8 0 1 0 8 8h-8zM14.5 3.8a8 8 0 0 1 3.7 3.7" /> },
-  settings: { name: 'Settings', page: Settings, icon: <><path d="M3 7h9M17 7h2M3 15h2M10 15h9" /><circle cx="14.5" cy="7" r="2.3" /><circle cx="7.5" cy="15" r="2.3" /></> },
+  settings: { name: 'Settings', page: Settings, icon: settingsIcon },
 };
 const readRoute = () => {
   const r = location.hash.replace(/^#\/?/, '');
@@ -72,7 +75,7 @@ export function App() {
           <button type="button" aria-label="Add entry" onClick={() => openForm()} className="grid size-[54px] flex-none place-items-center rounded-full bg-white text-deep">
             <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M12 4v16M4 12h16" /></svg>
           </button>
-          {phoneLink('budgets')}{phoneLink('settings')}
+          {phoneLink('analytics')}{phoneLink('budgets')}
         </nav>
         {form && <EntryForm key={form.key} target={form.target} onClose={() => setForm(null)} />}
         <div role="status" className="pointer-events-none fixed inset-x-3.5 bottom-[96px] z-20 flex justify-center md:bottom-8">

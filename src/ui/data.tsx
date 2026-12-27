@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { db, readSettings } from '../db';
 import { loanLines, type LoanLine } from '../lib/loans';
 import { today } from '../lib/periods';
-import type { Account, Budget, Category, Entry, Repeat, Settings } from '../lib/types';
+import type { Account, Budget, CardLook, Category, Entry, Repeat, Settings } from '../lib/types';
 
 interface Data {
   entries: Entry[];
@@ -12,6 +12,7 @@ interface Data {
   budgets: Budget[];
   repeats: Repeat[];
   loans: LoanLine[];
+  cardLooks: CardLook[];
   settings: Settings;
   today: string;
   /** Names still resolve after an account or category is removed. */
@@ -36,10 +37,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   const raw = useLiveQuery(async () => {
     try {
-      const [entries, accounts, categories, budgets, repeats, settings, loans, paybacks] = await Promise.all([
-        db.entries.toArray(), db.accounts.toArray(), db.categories.toArray(), db.budgets.toArray(), db.repeats.toArray(), db.settings.toArray(), db.loans.toArray(), db.paybacks.toArray(),
+      const [entries, accounts, categories, budgets, repeats, settings, loans, paybacks, cardLooks] = await Promise.all([
+        db.entries.toArray(), db.accounts.toArray(), db.categories.toArray(), db.budgets.toArray(), db.repeats.toArray(), db.settings.toArray(), db.loans.toArray(), db.paybacks.toArray(), db.cardLooks.toArray(),
       ]);
-      return { entries, accounts, categories, budgets, repeats, settings, loans, paybacks };
+      return { entries, accounts, categories, budgets, repeats, settings, loans, paybacks, cardLooks };
     } catch (e) {
       console.error(e);
       return 'failed' as const;
@@ -59,6 +60,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       budgets: live(raw.budgets),
       repeats: live(raw.repeats),
       loans: loanLines(live(raw.loans), live(raw.paybacks)),
+      cardLooks: live(raw.cardLooks),
       settings: readSettings(raw.settings),
       today: day,
       accountName: (id) => acc.get(id) ?? 'Unknown account',

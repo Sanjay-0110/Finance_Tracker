@@ -77,3 +77,8 @@ export interface Payback extends Rec {
   amount: number;
   accountId: string;
 }
+
+/** How a card looks. The id is the account's id. */
+export interface CardLook extends Rec {
+  colour: string;
+}

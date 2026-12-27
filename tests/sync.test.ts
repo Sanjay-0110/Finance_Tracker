@@ -138,4 +138,34 @@ describe('syncing two devices through one Sheet', () => {
     expect((await now.accounts.toArray()).map((a) => a.id)).toEqual(['mine']);
     expect(await now.loans.count()).toBe(0);
   });
+
+  it('adds the card colours tab to the Sheet of the app before it, and shares a colour', async () => {
+    await save('loans', { id: 'l', person: 'Sam', date: '2026-11-19', amount: 70700, currency: 'GBP', accountId: 'uk', note: 'Trip' }, false, phone);
+    await sync(phone);
+    const tabs = google.files[0].tabs;
+    delete tabs.CardLooks;
+    const before = structuredClone(tabs);
+    await save('cardLooks', { id: 'uk', colour: 'violet' }, false, phone);
+    await phone.pictures.put({ id: 'uk', src: 'data:image/jpeg;base64,PRIVATE' });
+    await sync(phone);
+    for (const name of Object.keys(before)) expect(tabs[name]).toEqual(before[name]);
+    expect(JSON.stringify(tabs)).not.toContain('PRIVATE');
+    await sync(laptop);
+    expect((await laptop.cardLooks.get('uk'))!.colour).toBe('violet');
+    expect(await laptop.pictures.count()).toBe(0);
+    expect(await sync(laptop)).toEqual({ received: 0, sent: 0 });
+  });
+
+  it('keeps entries and loans when a device moves up from the second version of the app', async () => {
+    const old = new Dexie(`second${n}`);
+    old.version(1).stores({ entries: 'id, date', accounts: 'id', categories: 'id', budgets: 'id', repeats: 'id', settings: 'id' });
+    old.version(2).stores({ loans: 'id', paybacks: 'id' });
+    await old.table('entries').add({ id: 'a', ...base, updatedAt: 5, deleted: false });
+    await old.table('loans').add({ id: 'l', person: 'Sam', date: '2026-11-19', amount: 70700, currency: 'GBP', accountId: 'uk', note: '', updatedAt: 5, deleted: false });
+    old.close();
+    const now = new FinanceDb(`second${n}`);
+    expect((await now.entries.get('a'))!.amount).toBe(4620);
+    expect((await now.loans.get('l'))!.amount).toBe(70700);
+    expect(await now.cardLooks.count()).toBe(0);
+  });
 });

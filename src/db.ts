@@ -1,7 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie';
 import { today } from './lib/periods';
 import { dueEntries } from './lib/repeats';
-import type { Account, Budget, Category, Entry, Loan, Payback, Rec, Repeat, Setting, Settings } from './lib/types';
+import type { Account, Budget, CardLook, Category, Entry, Loan, Payback, Rec, Repeat, Setting, Settings } from './lib/types';
 
 export interface Tables {
   entries: Entry;
@@ -12,9 +12,16 @@ export interface Tables {
   settings: Setting;
   loans: Loan;
   paybacks: Payback;
+  cardLooks: CardLook;
+}
+
+/** A picture chosen for the front of a card. It stays on this device, because a Sheet cannot hold it. */
+export interface Picture {
+  id: string;
+  src: string;
 }
 export type TableName = keyof Tables;
-export const tableNames: TableName[] = ['entries', 'accounts', 'categories', 'budgets', 'repeats', 'settings', 'loans', 'paybacks'];
+export const tableNames: TableName[] = ['entries', 'accounts', 'categories', 'budgets', 'repeats', 'settings', 'loans', 'paybacks', 'cardLooks'];
 
 export class FinanceDb extends Dexie {
   entries!: EntityTable<Entry, 'id'>;
@@ -25,11 +32,14 @@ export class FinanceDb extends Dexie {
   settings!: EntityTable<Setting, 'id'>;
   loans!: EntityTable<Loan, 'id'>;
   paybacks!: EntityTable<Payback, 'id'>;
+  cardLooks!: EntityTable<CardLook, 'id'>;
+  pictures!: EntityTable<Picture, 'id'>;
 
   constructor(name = 'finance-tracker') {
     super(name);
     this.version(1).stores({ entries: 'id, date', accounts: 'id', categories: 'id', budgets: 'id', repeats: 'id', settings: 'id' });
     this.version(2).stores({ loans: 'id', paybacks: 'id' });
+    this.version(3).stores({ cardLooks: 'id', pictures: 'id' });
     // Starting data has fixed ids and updatedAt 0, so two new devices agree and any edit wins.
     this.on('populate', () => {
       const base = { updatedAt: 0, deleted: false };

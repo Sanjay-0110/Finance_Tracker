@@ -28,6 +28,7 @@ const defs: Record<TableName, Tab> = {
   settings: { title: 'Settings', cols: [['Value', 'value', 'text']], valid: () => true },
   loans: { title: 'Loans', cols: [['Lent to', 'person', 'text'], ['Date', 'date', 'text'], ['Amount', 'amount', 'money'], ['Currency', 'currency', 'text'], ['Account', 'accountId', 'text'], ['Reason', 'note', 'text']], valid: (r) => !!r.person.trim() && isDate(r.date) && r.amount > 0 && cur(r.currency) },
   paybacks: { title: 'Paybacks', cols: [['Loan', 'loanId', 'text'], ['Date', 'date', 'text'], ['Amount', 'amount', 'money'], ['Account', 'accountId', 'text']], valid: (r) => !!r.loanId && isDate(r.date) && r.amount > 0 },
+  cardLooks: { title: 'CardLooks', cols: [['Colour', 'colour', 'text']], valid: (r) => !!r.colour },
 };
 const shared = { before: [['ID', 'id', 'text']], after: [['Edited', 'updatedAt', 'number'], ['Deleted', 'deleted', 'yesno']] } as const;
 

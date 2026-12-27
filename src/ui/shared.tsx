@@ -39,12 +39,19 @@ export function Panel({ title, children, className = '', id }: { title?: string;
   );
 }
 
-export function SplitBar({ a, b, tall }: { a: number; b: number; tall?: boolean }) {
+/** Phones reach some pages from Overview instead of the bottom menu. */
+export const BackToOverview = () => (
+  <a href="#/overview" aria-label="Back to Overview" className="grid size-11 place-items-center md:hidden">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M13 4l-7 7 7 7" /></svg>
+  </a>
+);
+
+export function SplitBar({ a, b, tall, colour }: { a: number; b: number; tall?: boolean; colour?: string }) {
   const pct = (n: number) => `${Math.max(0, Math.min(100, n * 100))}%`;
   return (
     <div aria-hidden="true" className={`flex gap-0.5 overflow-hidden rounded-full bg-white/20 ${tall ? 'h-4' : 'h-[9px]'}`}>
-      {a > 0 && <div className="bg-pounds" style={{ width: pct(a) }} />}
-      {b > 0 && <div className="bg-rupees" style={{ width: pct(b) }} />}
+      {a > 0 && <div className="bg-pounds" style={{ width: pct(a), background: colour }} />}
+      {b > 0 && <div className="bg-rupees" style={{ width: pct(b), background: colour }} />}
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { format, isTypable, parseAmount, toText } from '../lib/money';
 import { isDate, shortDate } from '../lib/periods';
 import { total, view } from '../lib/summary';
 import { useData } from '../ui/data';
-import { Dialog, Panel, SplitBar, useActions } from '../ui/shared';
+import { BackToOverview, Dialog, Panel, SplitBar, useActions } from '../ui/shared';
 
 const reason = (l: LoanLine) => l.note || 'Reason not noted';
 
@@ -36,9 +36,7 @@ export function Lent() {
   return (
     <>
       <div className="flex items-center gap-1">
-        <a href="#/overview" aria-label="Back to Overview" className="grid size-11 place-items-center md:hidden">
-          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M13 4l-7 7 7 7" /></svg>
-        </a>
+        <BackToOverview />
         <h1 className="text-[27px] leading-tight md:ml-1.5 md:text-[38px]">Money lent</h1>
       </div>
 
