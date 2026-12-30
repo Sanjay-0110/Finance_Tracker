@@ -119,7 +119,7 @@ export function Analytics() {
         <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-7">
           <section className={`glass relative z-10 order-2 flex flex-col gap-2.5 rounded-[26px] p-3 lg:order-none lg:mt-0 lg:gap-3.5 lg:rounded-[32px] lg:p-[18px] ${card || !accounts.length ? '' : 'max-lg:-mt-4 max-lg:md:-mt-6'}`}>
             <div className="flex items-center justify-between gap-3 px-2">
-              <h2 className="min-w-0 truncate text-lg font-medium lg:text-[22px]">{card ? `${card.name}, ${month}` : `${month}, all cards`}</h2>
+              <h2 className="min-w-0 text-lg leading-tight font-medium break-words lg:text-[22px]">{card ? `${card.name}, ${month}` : `${month}, all cards`}</h2>
               {card && <button type="button" className="link -my-2.5 flex-none lg:hidden" onClick={() => setDialog('look')}>Edit look</button>}
             </div>
             <div role="group" aria-label="What to look at" className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:gap-3.5">
