@@ -59,3 +59,33 @@ export interface Settings {
   rate: number;
   monthStart: number;
 }
+
+/** Money lent to someone. It is neither spending nor income, but it has left your account. */
+export interface Loan extends Rec {
+  person: string;
+  date: string;
+  amount: number;
+  currency: Currency;
+  accountId: string;
+  note: string;
+}
+
+/** Money received back against one loan, always in that loan's currency. */
+export interface Payback extends Rec {
+  loanId: string;
+  date: string;
+  amount: number;
+  accountId: string;
+}
+
+/** How a card looks. The id is the account's id. */
+export interface CardLook extends Rec {
+  colour: string;
+}
+
+/** Where an account's balance starts from. The id is the account's id. */
+export interface Balance extends Rec {
+  date: string;
+  /** What was in the account before anything dated on or after that day. Can be below zero. */
+  amount: number;
+}

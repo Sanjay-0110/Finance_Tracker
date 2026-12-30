@@ -1,10 +1,11 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { db, newId, save, setDeleted } from '../db';
+import { nicknameProblem } from '../lib/accounts';
 import { planImport, toCsv, type ImportPlan } from '../lib/csv';
 import type { Account, Category, Currency } from '../lib/types';
 import { connect, disconnect, syncNow, useSync } from '../sync/controller';
 import { useData } from '../ui/data';
-import { Choice, Dialog, Panel, signed, SyncStatus, useActions, useLabels } from '../ui/shared';
+import { BackToOverview, Choice, Dialog, Panel, signed, SyncStatus, useActions, useLabels } from '../ui/shared';
 
 const ordinal = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`;
 
@@ -30,7 +31,7 @@ export function Settings() {
 
   return (
     <>
-      <h1 className="ml-1.5 text-[27px] leading-tight md:text-[38px]">Settings</h1>
+      <div className="flex items-center gap-1"><BackToOverview /><h1 className="text-[27px] leading-tight md:ml-1.5 md:text-[38px]">Settings</h1></div>
       <div className="grid items-start gap-5 lg:grid-cols-2 lg:gap-6">
         <div className="flex min-w-0 flex-col gap-5 lg:gap-6">
           <Panel title="Accounts and debit cards">
@@ -176,9 +177,8 @@ function AccountDialog({ account, onClose }: { account: Account | null; onClose:
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     const label = name.trim();
-    if (!label) return setProblem('Give the account a nickname.');
-    if (/\d{6,}/.test(label.replace(/[\s-]/g, ''))) return setProblem('That looks like a card or account number. Use a nickname instead.');
-    if (accounts.some((a) => a.id !== account?.id && a.name.toLowerCase() === label.toLowerCase())) return setProblem('You already have an account with that name.');
+    const wrong = nicknameProblem(name, accounts, account?.id);
+    if (wrong) return setProblem(wrong);
     await save('accounts', { id: account?.id ?? newId(), name: label, currency, debitCard: card, order: account?.order ?? Math.max(-1, ...accounts.map((a) => a.order)) + 1 });
     onClose();
   };

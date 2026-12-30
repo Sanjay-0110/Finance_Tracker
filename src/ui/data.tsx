@@ -1,8 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { db, readSettings } from '../db';
+import { loanLines, type LoanLine } from '../lib/loans';
 import { today } from '../lib/periods';
-import type { Account, Budget, Category, Entry, Repeat, Settings } from '../lib/types';
+import type { Account, Balance, Budget, CardLook, Category, Entry, Repeat, Settings } from '../lib/types';
 
 interface Data {
   entries: Entry[];
@@ -10,6 +11,9 @@ interface Data {
   categories: Category[];
   budgets: Budget[];
   repeats: Repeat[];
+  loans: LoanLine[];
+  cardLooks: CardLook[];
+  balances: Balance[];
   settings: Settings;
   today: string;
   /** Names still resolve after an account or category is removed. */
@@ -34,10 +38,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
   const raw = useLiveQuery(async () => {
     try {
-      const [entries, accounts, categories, budgets, repeats, settings] = await Promise.all([
-        db.entries.toArray(), db.accounts.toArray(), db.categories.toArray(), db.budgets.toArray(), db.repeats.toArray(), db.settings.toArray(),
+      const [entries, accounts, categories, budgets, repeats, settings, loans, paybacks, cardLooks, balances] = await Promise.all([
+        db.entries.toArray(), db.accounts.toArray(), db.categories.toArray(), db.budgets.toArray(), db.repeats.toArray(), db.settings.toArray(), db.loans.toArray(), db.paybacks.toArray(), db.cardLooks.toArray(), db.balances.toArray(),
       ]);
-      return { entries, accounts, categories, budgets, repeats, settings };
+      return { entries, accounts, categories, budgets, repeats, settings, loans, paybacks, cardLooks, balances };
     } catch (e) {
       console.error(e);
       return 'failed' as const;
@@ -56,6 +60,9 @@ export function DataProvider({ children }: { children: ReactNode }) {
       categories: ordered(live(raw.categories)),
       budgets: live(raw.budgets),
       repeats: live(raw.repeats),
+      loans: loanLines(live(raw.loans), live(raw.paybacks)),
+      cardLooks: live(raw.cardLooks),
+      balances: live(raw.balances),
       settings: readSettings(raw.settings),
       today: day,
       accountName: (id) => acc.get(id) ?? 'Unknown account',

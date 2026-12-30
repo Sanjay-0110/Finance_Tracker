@@ -26,6 +26,10 @@ const defs: Record<TableName, Tab> = {
   budgets: { title: 'Budgets', cols: [['Category', 'category', 'text'], ['Currency', 'currency', 'text'], ['Limit', 'limit', 'money']], valid: (r) => !!r.category && cur(r.currency) && r.limit >= 0 },
   repeats: { title: 'Repeats', cols: [['Starts', 'start', 'text'], ['Day', 'day', 'number'], ...moneyCols], valid: (r) => money(r) && isDate(r.start) && r.day >= 1 && r.day <= 31 },
   settings: { title: 'Settings', cols: [['Value', 'value', 'text']], valid: () => true },
+  loans: { title: 'Loans', cols: [['Lent to', 'person', 'text'], ['Date', 'date', 'text'], ['Amount', 'amount', 'money'], ['Currency', 'currency', 'text'], ['Account', 'accountId', 'text'], ['Reason', 'note', 'text']], valid: (r) => !!r.person.trim() && isDate(r.date) && r.amount > 0 && cur(r.currency) },
+  paybacks: { title: 'Paybacks', cols: [['Loan', 'loanId', 'text'], ['Date', 'date', 'text'], ['Amount', 'amount', 'money'], ['Account', 'accountId', 'text']], valid: (r) => !!r.loanId && isDate(r.date) && r.amount > 0 },
+  cardLooks: { title: 'CardLooks', cols: [['Colour', 'colour', 'text']], valid: (r) => !!r.colour },
+  balances: { title: 'Balances', cols: [['From date', 'date', 'text'], ['Balance', 'amount', 'money']], valid: (r) => isDate(r.date) },
 };
 const shared = { before: [['ID', 'id', 'text']], after: [['Edited', 'updatedAt', 'number'], ['Deleted', 'deleted', 'yesno']] } as const;
 
