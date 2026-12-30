@@ -82,3 +82,10 @@ export interface Payback extends Rec {
 export interface CardLook extends Rec {
   colour: string;
 }
+
+/** Where an account's balance starts from. The id is the account's id. */
+export interface Balance extends Rec {
+  date: string;
+  /** What was in the account before anything dated on or after that day. Can be below zero. */
+  amount: number;
+}

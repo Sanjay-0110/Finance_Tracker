@@ -1,9 +1,10 @@
 import { expect, it } from 'vitest';
 import { nicknameProblem } from '../src/lib/accounts';
-import { activity, figures } from '../src/lib/analytics';
+import { activity, categories } from '../src/lib/analytics';
+import { sixMonths } from '../src/lib/insights';
 import { loanLines } from '../src/lib/loans';
 import { colourOf, colours } from '../src/lib/looks';
-import { totals } from '../src/lib/summary';
+import { totals, view } from '../src/lib/summary';
 import type { Account, Entry } from '../src/lib/types';
 
 const rec = { updatedAt: 1, deleted: false };
@@ -20,23 +21,26 @@ const entries = [
 ];
 
 it('counts only what a card spent itself, and compares it with last month', () => {
-  const uk = figures(entries, '2026-12', 1, 120, { id: 'uk', currency: 'GBP' });
-  expect(uk).toMatchObject({ spent: 100000, income: 245000, before: 120000, saved: 20000 });
-  expect(uk.categories.map((c) => [c.id, c.sum, c.share])).toEqual([['rent', 85000, 0.85], ['food', 15000, 0.15]]);
-  expect(uk.months.map((m) => m.sum)).toEqual([0, 0, 0, 0, 120000, 100000]);
-  const india = figures(entries, '2026-12', 1, 120, { id: 'india', currency: 'INR' });
-  expect(india).toMatchObject({ spent: 1200000, income: 0, saved: -1200000 });
+  const card = { id: 'uk', currency: 'GBP' } as const;
+  const uk = sixMonths(entries, [], '2026-12', 1, 120, card);
+  expect(uk[5]).toMatchObject({ out: 100000, in: 245000 });
+  expect(uk.map((m) => m.out)).toEqual([0, 0, 0, 0, 120000, 100000]);
+  expect(categories(entries, '2026-12', 1, 120, card).map((c) => [c.id, c.sum, c.share])).toEqual([['rent', 85000, 0.85], ['food', 15000, 0.15]]);
+  expect(sixMonths(entries, [], '2026-12', 1, 120, { id: 'india', currency: 'INR' })[5]).toMatchObject({ out: 1200000, in: 0 });
 });
 
 it('shows all cards together in pounds, matching Overview', () => {
-  const all = figures(entries, '2026-12', 1, 120);
-  expect(all.spent).toBe(100000 + 5000 + 10000);
-  expect(all.spentIn).toEqual(totals(entries, '2026-12', 1).spent);
-  expect(all.categories.reduce((s, c) => s + c.share, 0)).toBeCloseTo(1);
+  const all = sixMonths(entries, [], '2026-12', 1, 120)[5];
+  expect(all.out).toBe(100000 + 5000 + 10000);
+  expect(all.spent).toEqual(view(totals(entries, '2026-12', 1).spent, 'both', 120));
+  const by = categories(entries, '2026-12', 1, 120);
+  expect(by.reduce((s, c) => s + c.sum, 0)).toBe(all.out);
+  expect(by.reduce((s, c) => s + c.share, 0)).toBeCloseTo(1);
 });
 
 it('is calm when there is nothing yet', () => {
-  expect(figures([], '2026-12', 1, 120)).toMatchObject({ spent: 0, saved: 0, categories: [] });
+  expect(sixMonths([], [], '2026-12', 1, 120)[5]).toMatchObject({ out: 0, in: 0, left: 0 });
+  expect(categories([], '2026-12', 1, 120)).toEqual([]);
 });
 
 it('lists a transfer on both cards but once overall, with loans and money back', () => {

@@ -4,6 +4,7 @@ import { format } from '../lib/money';
 import { addMonths, periodEnd, periodName, periodOf, shortDate } from '../lib/periods';
 import { budgetLines, shownIn, total, totals, view } from '../lib/summary';
 import type { Mode } from '../lib/types';
+import { BalancesPanel } from '../ui/Balances';
 import { useData } from '../ui/data';
 import { settingsIcon } from '../ui/icons';
 import { MonthBars } from '../ui/MonthBars';
@@ -72,6 +73,8 @@ export function Overview() {
             {lentShown !== 0 && <p className="-mt-2 text-soft">{format(Math.abs(lentShown), cur)} {lentShown > 0 ? 'lent out this month' : 'more came back than you lent this month'}</p>}
           </div>
         </section>
+
+        <BalancesPanel mode={mode} className="lg:order-last lg:col-span-2" />
 
         {people.length > 0 && (
           <a href="#/lent" className="glass flex items-center gap-3 rounded-[26px] px-[18px] py-3 no-underline md:hidden">

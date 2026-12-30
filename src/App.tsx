@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Analytics } from './pages/Analytics';
 import { Budgets } from './pages/Budgets';
 import { Entries } from './pages/Entries';
@@ -10,6 +10,7 @@ import { Backdrop } from './ui/Backdrop';
 import { DataProvider } from './ui/data';
 import { EntryForm } from './ui/EntryForm';
 import { settingsIcon } from './ui/icons';
+import { useRoute } from './ui/route';
 import { ActionsCtx, SyncStatus, type FormTarget } from './ui/shared';
 
 const pages: Record<string, { name: string; page: () => ReactNode; icon: ReactNode }> = {
@@ -20,17 +21,10 @@ const pages: Record<string, { name: string; page: () => ReactNode; icon: ReactNo
   budgets: { name: 'Budgets', page: Budgets, icon: <path d="M11 3a8 8 0 1 0 8 8h-8zM14.5 3.8a8 8 0 0 1 3.7 3.7" /> },
   settings: { name: 'Settings', page: Settings, icon: settingsIcon },
 };
-const readRoute = () => {
-  const r = location.hash.replace(/^#\/?/, '');
-  return r in pages ? r : 'overview';
-};
-const watchRoute = (fn: () => void) => {
-  addEventListener('hashchange', fn);
-  return () => removeEventListener('hashchange', fn);
-};
 
 export function App() {
-  const route = useSyncExternalStore(watchRoute, readRoute);
+  const [asked] = useRoute();
+  const route = Object.hasOwn(pages, asked) ? asked : 'overview';
   const [form, setForm] = useState<{ target: FormTarget; key: number } | null>(null);
   const [toast, setToast] = useState<{ text: string; undo?: () => void; key: number } | null>(null);
   useEffect(startSync, []);

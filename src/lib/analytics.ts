@@ -1,7 +1,6 @@
 import type { LoanLine } from './loans';
-import { addMonths } from './periods';
 import { total, totals, view, type Split } from './summary';
-import type { Currency, Entry, Mode, Payback } from './types';
+import type { Currency, Entry, Payback } from './types';
 
 /** What an account spent and received itself. Leave out the account for everything. */
 export const paidWith = (entries: Entry[], account?: string) => (account ? entries.filter((e) => e.accountId === account) : entries);
@@ -28,35 +27,15 @@ export function activity(entries: Entry[], loans: LoanLine[], account?: string):
   return out.sort((a, b) => b.date.localeCompare(a.date));
 }
 
-export interface Figures {
-  spent: number;
-  spentIn: Split;
-  income: number;
-  /** Spent last month minus spent this month, so above zero means less this month. */
-  saved: number;
-  before: number;
-  months: { key: string; split: Split; sum: number }[];
-  /** Biggest first, with its share of this month's spending. */
-  categories: { id: string; split: Split; sum: number; share: number }[];
-}
-
-export function figures(entries: Entry[], now: string, startDay: number, rate: number, card?: { id: string; currency: Currency }): Figures {
-  const mine = paidWith(entries, card?.id);
-  const mode: Mode = card?.currency ?? 'both';
-  const show = (s: Split) => view(s, mode, rate);
-  const months = Array.from({ length: 6 }, (_, i) => {
-    const key = addMonths(now, i - 5);
-    const split = show(totals(mine, key, startDay).spent);
-    return { key, split, sum: total(split) };
-  });
-  const t = totals(mine, now, startDay);
-  const spent = months[5].sum;
-  const before = months[4].sum;
-  const categories = [...t.byCategory]
-    .map(([id, s]) => ({ id, split: show(s), sum: total(show(s)), share: 0 }))
+/** Where this month's spending went, biggest first, with each category's share. */
+export function categories(entries: Entry[], now: string, startDay: number, rate: number, card?: { id: string; currency: Currency }): { id: string; split: Split; sum: number; share: number }[] {
+  const list = [...totals(paidWith(entries, card?.id), now, startDay).byCategory]
+    .map(([id, s]) => {
+      const split = view(s, card?.currency ?? 'both', rate);
+      return { id, split, sum: total(split), share: 0 };
+    })
     .filter((c) => c.sum > 0)
     .sort((a, b) => b.sum - a.sum);
-  const all = categories.reduce((s, c) => s + c.sum, 0);
-  for (const c of categories) c.share = c.sum / all;
-  return { spent, spentIn: t.spent, income: total(show(t.income)), saved: before - spent, before, months, categories };
+  const all = list.reduce((s, c) => s + c.sum, 0);
+  return list.map((c) => ({ ...c, share: c.sum / all }));
 }

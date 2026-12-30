@@ -31,6 +31,14 @@ export function periodEnd(key: string, startDay: number): string {
   return `${addMonths(key, 1)}-${pad(startDay - 1)}`;
 }
 
+/** Every day of a budget month, in order. */
+export function daysOf(key: string, startDay: number): string[] {
+  const end = periodEnd(key, startDay);
+  const out: string[] = [];
+  for (let t = Date.parse(`${key}-${pad(startDay)}T00:00:00Z`); !out.length || out[out.length - 1] < end; t += 86_400_000) out.push(new Date(t).toISOString().slice(0, 10));
+  return out;
+}
+
 const fmt = (date: string, opts: Intl.DateTimeFormatOptions) =>
   new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', { ...opts, timeZone: 'UTC' });
 

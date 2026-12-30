@@ -11,11 +11,12 @@ interface Props {
   /** One colour for every bar. Without it, pounds are green and rupees are gold. */
   colour?: string;
   text?: string;
+  empty?: string;
 }
 
-/** Spending for each month, with the latest month brightest. */
-export function MonthBars({ months, currency, className, colour, text = '#DDF1E9' }: Props) {
-  if (!months.some((m) => m.sum)) return <p className="text-soft">Your monthly spending will show here.</p>;
+/** One amount for each month, with the latest month brightest. */
+export function MonthBars({ months, currency, className, colour, text = '#DDF1E9', empty = 'Your monthly spending will show here.' }: Props) {
+  if (!months.some((m) => m.sum)) return <p className="text-soft">{empty}</p>;
   const label = (n: number) => format(n, currency, { short: true });
   const last = months.length - 1;
   const data = months.map((m) => ({ key: m.key, name: shortMonth(m.key), sum: m.sum, ...m.split }));
