@@ -131,3 +131,11 @@ export function SyncStatus({ onlyProblems = false }: { onlyProblems?: boolean })
     </p>
   );
 }
+
+export function Switch({ label, on, onChange }: { label: string; on: boolean; onChange: (on: boolean) => void }) {
+  return (
+    <button type="button" role="switch" aria-checked={on} aria-label={label} onClick={() => onChange(!on)} className="flex h-11 w-16 flex-none items-center rounded-full">
+      <span className={`flex h-[34px] w-16 items-center rounded-full border border-white/55 p-1 ${on ? 'justify-end bg-[#0C8561]' : 'justify-start bg-[rgb(2_16_12/0.7)]'}`}><span className="size-6 rounded-full bg-white" /></span>
+    </button>
+  );
+}

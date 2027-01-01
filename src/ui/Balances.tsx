@@ -1,13 +1,14 @@
 import { useState, type FormEvent } from 'react';
-import { save } from '../db';
+import { countedId, save } from '../db';
 import { balanceOf, balanceText, parseBalance, startFrom } from '../lib/balances';
 import { colourOf, looks } from '../lib/looks';
 import { convert, format, symbol } from '../lib/money';
+import { counted } from '../lib/spendable';
 import type { Account, Mode } from '../lib/types';
 import { cardPaint } from './Card';
 import { useData } from './data';
 import { cardLink } from './route';
-import { Dialog, useActions } from './shared';
+import { Dialog, Switch, useActions } from './shared';
 
 function useBalances() {
   const { accounts, balances, entries, loans, today } = useData();
@@ -82,10 +83,11 @@ export function BalancesPanel({ mode, className = '' }: { mode: Mode; className?
 }
 
 export function BalancesDialog({ onClose }: { onClose: () => void }) {
-  const { entries, loans, today } = useData();
+  const { entries, loans, today, settings } = useData();
   const { toast } = useActions();
   const list = useBalances();
   const [typed, setTyped] = useState<Record<string, string>>(() => Object.fromEntries(list.map((b) => [b.account.id, b.balance === null ? '' : balanceText(b.balance)])));
+  const [counts, setCounts] = useState<Record<string, boolean>>(() => Object.fromEntries(list.map((b) => [b.account.id, counted(b.account, settings)])));
   const [problem, setProblem] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -108,11 +110,13 @@ export function BalancesDialog({ onClose }: { onClose: () => void }) {
       if (n === null) return setProblem(`Check the amount for ${a.name}. Use numbers, like 1250.50.`);
       if (n !== balance) changes.push(startFrom(a.id, n, entries, loans, today));
     }
-    if (!changes.length && list.every((b) => b.balance === null)) return setProblem('Type the balance of at least one account.');
+    const switched = list.map((b) => b.account).filter((a) => counts[a.id] !== counted(a, settings));
+    if (!changes.length && !switched.length && list.every((b) => b.balance === null)) return setProblem('Type the balance of at least one account.');
     setBusy(true);
     try {
       for (const c of changes) await save('balances', c);
-      if (changes.length) toast('Balances saved');
+      for (const a of switched) await save('settings', { id: countedId(a.id), value: counts[a.id] ? 'yes' : 'no' });
+      if (changes.length || switched.length) toast(changes.length ? 'Balances saved' : 'Saved');
       onClose();
     } catch (err) {
       console.error(err);
@@ -138,6 +142,10 @@ export function BalancesDialog({ onClose }: { onClose: () => void }) {
             <input id={`balance-${a.id}`} inputMode="decimal" autoComplete="off" aria-describedby={`hint-${a.id}`} className="field h-[50px] text-[23px] font-semibold" value={typed[a.id] ?? ''}
               onChange={(e) => { setTyped({ ...typed, [a.id]: e.target.value.replace(/[^\d.,−-]/g, '').slice(0, 16) }); setProblem(''); }} />
             <p id={`hint-${a.id}`} aria-live="polite" className="col-start-2 text-[15px] text-soft empty:hidden">{hint(a, balance)}</p>
+            <div className="col-start-2 flex items-center justify-between gap-3">
+              <span aria-hidden="true">Count in Left to spend</span>
+              <Switch label={`Count ${a.name} in Left to spend`} on={counts[a.id]} onChange={(on) => { setCounts({ ...counts, [a.id]: on }); setProblem(''); }} />
+            </div>
           </div>
         ))}
         <p className="text-[15px] text-soft">Changing a balance does not count as spending or money in.</p>

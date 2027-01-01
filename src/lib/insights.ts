@@ -18,7 +18,7 @@ export interface Month {
   out: number;
   /** Lent minus paid back. */
   lent: number;
-  /** The same sum as "Left to spend" on Overview: money in, less spending and money lent. */
+  /** What this month added or took on its own: money in, less spending and money lent. */
   left: number;
 }
 

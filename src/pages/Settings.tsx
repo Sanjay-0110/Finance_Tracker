@@ -5,7 +5,7 @@ import { planImport, toCsv, type ImportPlan } from '../lib/csv';
 import type { Account, Category, Currency } from '../lib/types';
 import { connect, disconnect, syncNow, useSync } from '../sync/controller';
 import { useData } from '../ui/data';
-import { BackToOverview, Choice, Dialog, Panel, signed, SyncStatus, useActions, useLabels } from '../ui/shared';
+import { BackToOverview, Choice, Dialog, Panel, signed, Switch, SyncStatus, useActions, useLabels } from '../ui/shared';
 
 const ordinal = (n: number) => `${n}${n % 10 === 1 && n !== 11 ? 'st' : n % 10 === 2 && n !== 12 ? 'nd' : n % 10 === 3 && n !== 13 ? 'rd' : 'th'}`;
 
@@ -58,9 +58,7 @@ export function Settings() {
         <div className="flex min-w-0 flex-col gap-5 lg:gap-6">
           <Panel title="Money and month">
             <Row title="Money sent home" detail={settings.transfers ? 'Transfer shows when you add an entry' : 'Transfer is hidden'}>
-              <button type="button" role="switch" aria-checked={settings.transfers} aria-label="Money sent home" onClick={() => put('transfers', settings.transfers ? 'off' : 'on')} className="flex h-11 w-16 flex-none items-center rounded-full">
-                <span className={`flex h-[34px] w-16 items-center rounded-full border border-white/55 p-1 ${settings.transfers ? 'justify-end bg-[#0C8561]' : 'justify-start bg-[rgb(2_16_12/0.7)]'}`}><span className="size-6 rounded-full bg-white" /></span>
-              </button>
+              <Switch label="Money sent home" on={settings.transfers} onChange={(on) => put('transfers', on ? 'on' : 'off')} />
             </Row>
             <Row title="Exchange rate" detail="You set this. Used for combined totals and transfers"><RateInput key={settings.rate} rate={settings.rate} onSave={(r) => put('rate', String(r))} /></Row>
             <Row title="Month starts on" detail="Set this to your payday if you prefer">

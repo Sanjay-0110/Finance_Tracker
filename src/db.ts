@@ -107,6 +107,9 @@ export async function addDueRepeats(d: FinanceDb = db, on = today()) {
   return added;
 }
 
+/** One setting per account says if it counts in "Left to spend". */
+export const countedId = (account: string) => `count:${account}`;
+
 export function readSettings(rows: Setting[]): Settings {
   const get = (id: string) => rows.find((r) => r.id === id && !r.deleted)?.value;
   const rate = Number(get('rate'));
@@ -115,5 +118,6 @@ export function readSettings(rows: Setting[]): Settings {
     transfers: get('transfers') !== 'off',
     rate: rate > 0 && Number.isFinite(rate) ? rate : 120,
     monthStart: Number.isInteger(monthStart) && monthStart >= 1 && monthStart <= 28 ? monthStart : 1,
+    counted: Object.fromEntries(rows.filter((r) => !r.deleted && r.id.startsWith(countedId(''))).map((r) => [r.id.slice(countedId('').length), r.value !== 'no'])),
   };
 }

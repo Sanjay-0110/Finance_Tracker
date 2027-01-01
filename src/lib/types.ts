@@ -58,6 +58,8 @@ export interface Settings {
   transfers: boolean;
   rate: number;
   monthStart: number;
+  /** Accounts you chose to count, or not, in "Left to spend". */
+  counted: Record<string, boolean>;
 }
 
 /** Money lent to someone. It is neither spending nor income, but it has left your account. */
